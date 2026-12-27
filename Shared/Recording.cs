@@ -204,6 +204,7 @@ namespace RecM
 
             // Add exports
             Main.Instance.ExportList.Add("startRecording", StartRecording);
+            Main.Instance.ExportList.Add("startRecordingWithModel", StartRecordingWithModel);
             Main.Instance.ExportList.Add("stopRecording", StopRecording);
             Main.Instance.ExportList.Add("discardRecording", DiscardRecording);
             Main.Instance.ExportList.Add("saveRecording", SaveRecording);
@@ -259,12 +260,13 @@ namespace RecM
             if (!success)
             {
                 msg.Error(true);
-                _saveRecordingTcs?.SetResult(false);
+                _saveRecordingTcs?.TrySetResult(false);
                 return;
             }
             "Recording saved!".Log(true);
-            DiscardRecording();
-            _saveRecordingTcs?.SetResult(true);
+            // The recording buffer is left intact so the same run can be saved more
+            // than once (e.g. WR + PR). Callers discard it explicitly once done.
+            _saveRecordingTcs?.TrySetResult(true);
         }
 
         #endregion
@@ -553,14 +555,7 @@ namespace RecM
 
         private async Task GeneralThread()
         {
-            // Display the recording time if the player's recording
-            if (IsRecording)
-            {
-                _elapsedTimeRecording = TimeSpan.FromMilliseconds(Game.GameTime - _recordingStartTime).ToString(@"mm\:ss");
-                Screen.ShowSubtitle($"~r~• ~w~{_elapsedTimeRecording}", 0);
-            }
-            else if (_currRecording.Count > 0)
-                Screen.ShowSubtitle($"~g~{_elapsedTimeRecording}", 0);
+            // Recording timer subtitle is disabled.
 
             if (ScaleformUI.MenuHandler.IsAnyMenuOpen)
             {
@@ -619,12 +614,7 @@ namespace RecM
             // Play the recording until it's done
             if (API.IsPlaybackGoingOnForVehicle(veh.Handle))
             {
-                var playbackSpeed = GetPlaybackSpeedValue();
-                var currMs = API.GetTimePositionInRecording(veh.Handle);
-                var curr = TimeSpan.FromMilliseconds(currMs).ToString(@"mm\:ss");
-                var dur = TimeSpan.FromMilliseconds(_currRecordingPlaybackDuration).ToString(@"mm\:ss");
-                var modeLabel = _chaseRubberband ? "Chase Rubberband" : _chaseMode ? "Chase" : "Normal";
-                Screen.ShowSubtitle($"{(playbackSpeed == 0 ? "~r~Paused" : $"~g~{playbackSpeed}x")}  ~s~|  {(playbackSpeed < 0 && currMs <= 0 ? "00:00" : curr)} / {dur}{(_isVanillaPlayback ? "" : $"  ~s~| {modeLabel}")}", 0);
+                // Playback HUD subtitle is disabled.
                 for (int i = 0; i < _currRecordingPlaybackPositions.Count; i++)
                 {
                     Vector3 recPos = _currRecordingPlaybackPositions[i];
@@ -678,6 +668,17 @@ namespace RecM
         #region Start recording
 
         public static bool StartRecording()
+            => StartRecordingInternal(null);
+
+        /// <summary>
+        /// Starts recording and uses the given model token in the saved filename
+        /// instead of the vehicle's DisplayName. Useful for add-on vehicles where
+        /// the DisplayName (vehicles.meta gameName) differs from the spawn model name.
+        /// </summary>
+        public static bool StartRecordingWithModel(string model)
+            => StartRecordingInternal(string.IsNullOrWhiteSpace(model) ? null : model.Trim().ToUpperInvariant());
+
+        private static bool StartRecordingInternal(string modelOverride)
         {
             if (IsRecording)
             {
@@ -711,7 +712,9 @@ namespace RecM
             veh.Wash();
             veh.DirtLevel = 0;
             _currentRecordingVehicle = veh;
-            _currRecordingVehicleModel = veh.DisplayName;
+            _currRecordingVehicleModel = modelOverride ?? veh.DisplayName;
+            _currRecording.Clear();
+            _recordingStartTime = 0;
             IsRecording = true;
             API.SetPedCanBeKnockedOffVehicle(Game.PlayerPed.Handle, 1);
             Main.Instance.AttachTick(RecordingThread);

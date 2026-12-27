@@ -75,16 +75,6 @@ namespace RecM
                 Debug.WriteLine();
             }
 
-            if (notify)
-            {
-                API.ThefeedSetScriptedMenuHeight(0.41f);
-                API.SetNotificationTextEntry("CELL_EMAIL_BCON");
-                foreach (string s in Screen.StringToArray(msg))
-                    API.AddTextComponentSubstringPlayerName(s);
-                API.SetNotificationBackgroundColor(184); // gyazo.com/68bd384455fceb0a85a8729e48216e15
-                API.SetNotificationMessage("recm_textures", "recm_notification", true, 4, "RecM", "Success");
-                API.DrawNotification(false, false);
-            }
         }
 
         #endregion
@@ -128,17 +118,6 @@ namespace RecM
 
                 // Make a new line
                 Debug.WriteLine();
-            }
-
-            if (notify)
-            {
-                API.ThefeedSetScriptedMenuHeight(0.41f);
-                API.SetNotificationTextEntry("CELL_EMAIL_BCON");
-                foreach (string s in Screen.StringToArray(msg))
-                    API.AddTextComponentSubstringPlayerName(s);
-                API.SetNotificationBackgroundColor(40); // gyazo.com/68bd384455fceb0a85a8729e48216e15
-                API.SetNotificationMessage("recm_textures", "recm_notification", true, 4, "RecM", "Alert");
-                API.DrawNotification(true, false);
             }
         }
 
@@ -184,17 +163,6 @@ namespace RecM
                 // Make a new line
                 Debug.WriteLine();
             }
-
-            if (notify)
-            {
-                API.ThefeedSetScriptedMenuHeight(0.41f);
-                API.SetNotificationTextEntry("CELL_EMAIL_BCON");
-                foreach (string s in Screen.StringToArray(msg))
-                    API.AddTextComponentSubstringPlayerName(s);
-                API.SetNotificationBackgroundColor(190); // gyazo.com/68bd384455fceb0a85a8729e48216e15
-                API.SetNotificationMessage("recm_textures", "recm_notification", true, 4, "RecM", "Warning");
-                API.DrawNotification(true, false);
-            }
         }
 
         #endregion
@@ -238,17 +206,6 @@ namespace RecM
                 // Make a new line
                 Debug.WriteLine();
             }
-
-            if (notify)
-            {
-                API.ThefeedSetScriptedMenuHeight(0.41f);
-                API.SetNotificationTextEntry("CELL_EMAIL_BCON");
-                foreach (string s in Screen.StringToArray(msg))
-                    API.AddTextComponentSubstringPlayerName(s);
-                API.SetNotificationBackgroundColor(6); // gyazo.com/68bd384455fceb0a85a8729e48216e15
-                API.SetNotificationMessage("recm_textures", "recm_notification", true, 4, "RecM", "Error");
-                API.DrawNotification(true, false);
-            }
         }
 
         #endregion
@@ -257,69 +214,22 @@ namespace RecM
 
         internal static void HelpThisFrame(this string msg)
         {
-            Screen.DisplayHelpTextThisFrame(msg);
-            if (API.IsHelpMessageBeingDisplayed())
-            {
-                // Basically, we can interfere with help texts that have been given a duration, but not other every frame help messages
-                if (_helpTextTimer - Main.GameTime > 0)
-                {
-                    API.ClearAllHelpMessages();
-                    API.EndTextCommandDisplayHelp(0, false, true, 0);
-                    Screen.DisplayHelpTextThisFrame(msg);
-                }
-            }
+            // Notifications are disabled.
         }
-        internal static void Help(this string msg) => Help(msg, 6000);
-        internal static void Help(this string msg, int duration)
-        {
-            if (string.IsNullOrEmpty(msg)) return;
-
-            string[] array = Screen.StringToArray(msg);
-            if (API.IsHelpMessageBeingDisplayed())
-            {
-                API.ClearAllHelpMessages();
-            }
-            API.BeginTextCommandDisplayHelp("CELL_EMAIL_BCON");
-            foreach (string s in array)
-            {
-                API.AddTextComponentSubstringPlayerName(s);
-            }
-            API.EndTextCommandDisplayHelp(0, false, true, duration);
-
-            _helpTextTimer = Main.GameTime + duration;
-        }
+        internal static void Help(this string msg) { }
+        internal static void Help(this string msg, int duration) { }
 
         #endregion
 
         #region Subtitle
 
         /// <summary>
-        /// Draw a subtitle every frame.
+        /// Subtitles are disabled.
         /// </summary>
-        /// <param name="msg"></param>
-        internal static void Subtitle(this string msg) => Subtitle(msg, 0, Color.FromArgb(190, 240, 255));
-
-        /// <summary>
-        /// Draw a subtitle every frame with a custom colour RGB.
-        /// </summary>
-        /// <param name="msg"></param>
-        /// <param name="colour"></param>
-        internal static void Subtitle(this string msg, Color colour) => Subtitle(msg, 0, colour);
-
-        /// <summary>
-        /// Draw a subtitle for an interval in milliseconds.
-        /// </summary>
-        /// <param name="msg"></param>
-        /// <param name="duration"></param>
-        internal static void Subtitle(this string msg, int duration) => Subtitle(msg, duration, Color.FromArgb(190, 240, 255));
-
-        /// <summary>
-        /// Draw a subtitle for an interval in milliseconds with a custom colour RGB.
-        /// </summary>
-        /// <param name="msg"></param>
-        /// <param name="duration"></param>
-        /// <param name="colour"></param>
-        internal static void Subtitle(this string msg, int duration, Color colour) => Screen.ShowSubtitle($"<FONT COLOR=\'#{colour.R:X2}{colour.G:X2}{colour.B:X2}\'>{msg}", duration);
+        internal static void Subtitle(this string msg) { }
+        internal static void Subtitle(this string msg, Color colour) { }
+        internal static void Subtitle(this string msg, int duration) { }
+        internal static void Subtitle(this string msg, int duration, Color colour) { }
 
         #endregion
 

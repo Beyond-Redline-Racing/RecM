@@ -179,6 +179,7 @@ namespace RecM.Client.Menus
                     var success = await Recording.SaveRecording(ui);
                     if (success)
                     {
+                        Recording.DiscardRecording();
                         _startRecordingMenuItem.Enabled = true;
                         _startRecordingMenuItem.Description = "Start recording the vehicle's data.";
                         _stopRecordingMenuItem.Description = "Stop recording the vehicle's data.";
